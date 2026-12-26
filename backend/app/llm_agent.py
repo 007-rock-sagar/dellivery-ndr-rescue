@@ -342,11 +342,16 @@ async def run_llm_decision(
         tok_in = int(getattr(usage, "prompt_token_count", 0) or 0)
         tok_out = int(getattr(usage, "candidates_token_count", 0) or 0)
         cost = compute_cost_inr(model_name, tok_in, tok_out)
+        masked_prompt_preview["llm_source"] = "gemini"
         return dec, masked_prompt_preview, tok_in, tok_out, cost
-    except Exception:
+    except Exception as exc:
+        import logging
+        logging.warning("Gemini LLM call failed (%s); falling back to deterministic engine.", type(exc).__name__)
         dec = _deterministic_decision(
             masked_latest_message, reason_code, awaiting_confirmation, current_lang
         )
         clean_reply, _ = sanitize_agent_output(dec.reply_text, dec.detected_language)
         dec.reply_text = clean_reply
+        masked_prompt_preview["llm_source"] = "fallback"
+        masked_prompt_preview["llm_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
         return dec, masked_prompt_preview, 0, 0, 0.0

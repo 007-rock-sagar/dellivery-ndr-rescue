@@ -240,10 +240,10 @@ class TmsClient:
         if endpoint.endswith("/reattempt"):
             date = str(payload.get("date", "")).lower()
             slot = str(payload.get("slot", "")).lower()
-            reatt = shipment.get("reattempt") or {}
+            reatt = shipment.get("next_attempt") or shipment.get("reattempt") or {}
             if isinstance(reatt, dict) and reatt.get("date") == payload.get("date") and reatt.get("slot") == payload.get("slot"):
                 return True
-            return (date in tl_str and slot in tl_str) or "reattempt" in status
+            return (date in tl_str and slot in tl_str) or "reattempt" in status or "rescheduled" in status
 
         if endpoint.endswith("/address"):
             addr = shipment.get("address") or {}

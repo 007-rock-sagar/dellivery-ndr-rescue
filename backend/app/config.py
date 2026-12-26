@@ -51,14 +51,46 @@ class Settings(BaseSettings):
     twilio_from_number: str = Field(default="", validation_alias="TWILIO_FROM_NUMBER")
 
     @property
-    def normalized_database_url(self) -> str:
+    def db_connection_config(self) -> tuple[str, dict]:
+        """
+        Normalizes SQLite and PostgreSQL (Neon/Supabase) URLs for async drivers.
+        Strips sslmode/channel_binding query params for asyncpg and passes ssl=True via connect_args.
+        """
+        from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
         url = self.database_url
         if url.startswith("sqlite:///") and "+aiosqlite" not in url:
-            return url.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
+            return url.replace("sqlite:///", "sqlite+aiosqlite:///", 1), {
+                "check_same_thread": False
+            }
+        if url.startswith("sqlite"):
+            return url, {"check_same_thread": False}
+
         if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+asyncpg://", 1)
-        if url.startswith("postgresql://") and "+asyncpg" not in url:
-            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif url.startswith("postgresql://") and "+asyncpg" not in url:
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        connect_args: dict = {}
+        if url.startswith("postgresql+asyncpg://"):
+            parsed = urlparse(url)
+            qparams = parse_qsl(parsed.query, keep_blank_values=True)
+            filtered = []
+            for k, v in qparams:
+                lk = k.lower()
+                if lk == "sslmode":
+                    if v.lower() in ("require", "verify-ca", "verify-full"):
+                        connect_args["ssl"] = True
+                elif lk == "channel_binding":
+                    continue
+                else:
+                    filtered.append((k, v))
+            url = urlunparse(parsed._replace(query=urlencode(filtered)))
+        return url, connect_args
+
+    @property
+    def normalized_database_url(self) -> str:
+        url, _ = self.db_connection_config
         return url
 
     @property

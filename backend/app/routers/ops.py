@@ -501,10 +501,16 @@ async def update_brand_config(
 
 @router.get("/eval-summary")
 async def get_eval_summary():
-    path = ROOT_DIR / "eval" / "eval_results.json"
-    if not path.exists():
+    det_path = ROOT_DIR / "eval" / "eval_results.json"
+    llm_path = ROOT_DIR / "eval" / "eval_results_llm.json"
+    if not det_path.exists():
         return {"available": False, "message": "Run eval/run_eval.py to generate results."}
-    with open(path, "r", encoding="utf-8") as f:
+    with open(det_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     data["available"] = True
+    if llm_path.exists():
+        with open(llm_path, "r", encoding="utf-8") as f:
+            data["llm_benchmark"] = json.load(f)
+    else:
+        data["llm_benchmark"] = None
     return data

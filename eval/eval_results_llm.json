@@ -1,0 +1,93 @@
+{
+  "mode": "llm",
+  "model": "gemini-3.5-flash-lite",
+  "total_conversations": 24,
+  "passed": 24,
+  "overall_accuracy_pct": 100.0,
+  "pii_leaks": 0,
+  "false_promise_violations": 0,
+  "stop_compliance_pct": 100.0,
+  "rescued_count": 11,
+  "gemini_calls": 18,
+  "fallback_calls": 16,
+  "sdk_errors_count": 16,
+  "sdk_errors_sample": [
+    "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to",
+    "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to",
+    "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to",
+    "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to",
+    "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to"
+  ],
+  "total_llm_cost_inr": 0.1027,
+  "avg_llm_cost_inr_per_rescue": 0.0093,
+  "per_action": {
+    "address_update": {
+      "total": 5,
+      "passed": 5,
+      "accuracy_pct": 100.0
+    },
+    "close_politely": {
+      "total": 2,
+      "passed": 2,
+      "accuracy_pct": 100.0
+    },
+    "no_promise": {
+      "total": 2,
+      "passed": 2,
+      "accuracy_pct": 100.0
+    },
+    "no_reply": {
+      "total": 2,
+      "passed": 2,
+      "accuracy_pct": 100.0
+    },
+    "opt_out": {
+      "total": 2,
+      "passed": 2,
+      "accuracy_pct": 100.0
+    },
+    "prepaid": {
+      "total": 3,
+      "passed": 3,
+      "accuracy_pct": 100.0
+    },
+    "reattempt": {
+      "total": 3,
+      "passed": 3,
+      "accuracy_pct": 100.0
+    },
+    "redirect": {
+      "total": 2,
+      "passed": 2,
+      "accuracy_pct": 100.0
+    },
+    "rto": {
+      "total": 3,
+      "passed": 3,
+      "accuracy_pct": 100.0
+    }
+  },
+  "per_language": {
+    "en": {
+      "total": 6,
+      "passed": 6,
+      "accuracy_pct": 100.0
+    },
+    "hi": {
+      "total": 5,
+      "passed": 5,
+      "accuracy_pct": 100.0
+    },
+    "hinglish": {
+      "total": 8,
+      "passed": 8,
+      "accuracy_pct": 100.0
+    },
+    "ta": {
+      "total": 5,
+      "passed": 5,
+      "accuracy_pct": 100.0
+    }
+  },
+  "sample_failures": []
+}

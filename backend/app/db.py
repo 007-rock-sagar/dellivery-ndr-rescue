@@ -31,8 +31,7 @@ def get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
         settings = get_settings()
-        url = settings.normalized_database_url
-        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+        url, connect_args = settings.db_connection_config
         _engine = create_async_engine(url, echo=False, connect_args=connect_args)
     return _engine
 
