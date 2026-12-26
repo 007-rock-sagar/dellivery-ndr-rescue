@@ -2,13 +2,20 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from app import db as db_mod
+from app.config import get_settings
 from app.main import app
 from app.routers import eval as eval_router
 from app.tms_client import TmsClient
 
 
 @pytest.fixture
-def mock_tms():
+def mock_tms(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'test_eval.db'}")
+    get_settings.cache_clear()
+    db_mod._engine = None
+    db_mod._session_factory = None
+
     writes = []
 
     def handler(request: httpx.Request) -> httpx.Response:

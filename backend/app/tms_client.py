@@ -76,13 +76,16 @@ class TmsClient:
         transport: httpx.AsyncBaseTransport | None = None,
         max_retries: int = 4,
         base_backoff: float = 0.25,
+        max_requests_per_min: int = 25,
     ):
         settings = get_settings()
         self.base_url = (base_url or settings.tms_base_url).rstrip("/")
         self.transport = transport
         self.max_retries = max_retries
         self.base_backoff = base_backoff
-        self.limiter = SlidingWindowRateLimiter(max_requests=25, window_seconds=60.0)
+        self.limiter = SlidingWindowRateLimiter(
+            max_requests=max_requests_per_min, window_seconds=60.0
+        )
         self._local_seed: dict[str, dict[str, Any]] | None = None
 
     def _get_local_seed(self) -> dict[str, dict[str, Any]]:

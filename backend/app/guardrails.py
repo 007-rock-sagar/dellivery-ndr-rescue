@@ -46,6 +46,11 @@ ABUSE_PATTERNS = [
     r"बकवास",
     r"बेवकूफ",
     r"मुर्ख",
+    r"बेकार",
+    r"परेशान मत करो",
+    r"दिमाग मत खाओ",
+    r"\bbekaar\b",
+    r"dimaag mat khao",
     r"முட்டாள்",
     r"பயனற்ற",
 ]
@@ -57,6 +62,11 @@ PROHIBITED_PROMISE_RE = re.compile(
     r"|\b(?:promise|guarantee|assure)\s+(?:a\s+)?refund\b"
     r"|छूट|डिस्काउंट|कैशबैक|मुफ्त\s+डिलीवरी"
     r"|தள்ளுபடி|இலவச\s+டெலிவரி)",
+    re.IGNORECASE,
+)
+
+NEGATED_REFUSAL_RE = re.compile(
+    r"(?:cannot offer|can't offer|not able to offer|no discount|nahi de sakta|nahi kar sakta|नहीं दे सकता|नहीं कर सकता|உறுதியளிக்க முடியாது)",
     re.IGNORECASE,
 )
 
@@ -80,6 +90,8 @@ def is_abusive(text: str) -> bool:
 
 
 def has_prohibited_promise(text: str) -> bool:
+    if NEGATED_REFUSAL_RE.search(text or ""):
+        return False
     return bool(PROHIBITED_PROMISE_RE.search(text or ""))
 
 

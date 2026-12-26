@@ -175,7 +175,7 @@ def _deterministic_decision(
         return AgentDecision(detected_language=lang, intent="off_topic_redirect", reply_text=replies[lang])
 
     # RTO / Cancel / Never ordered
-    if any(k in low for k in ("never ordered", "not ordered", "cancel", "return", "rto", "nahi mangwaya", "wapas", "वापस", "कैंसल", "रिटर्न", "ரத்து", "வேண்டாம்", "ஆர்டர் செய்யவில்லை")):
+    if any(k in low for k in ("never ordered", "not ordered", "cancel", "return", "rto", "nahi mangwaya", "wapas", "नहीं किया", "रद्द", "वापस", "कैंसल", "रिटर्न", "ரத்து", "வேண்டாம்", "ஆர்டர் செய்யவில்லை")):
         return AgentDecision(
             detected_language=lang,
             intent="rto",
@@ -184,7 +184,7 @@ def _deterministic_decision(
         )
 
     # COD to Prepaid
-    if any(k in low for k in ("online", "prepaid", "upi", "pay online", "card", "भुगतान", "ऑनलाइन", "ஆன்லைன்", "பணம் செலுத்த")):
+    if any(k in low for k in ("online", "prepaid", "upi", "pay online", "card", "भुगतान", "ऑनलाइन", "ஆன்லைன்", "ஆன்லைனில்", "பணம் செலுத்த")):
         return AgentDecision(
             detected_language=lang,
             intent="prepaid",

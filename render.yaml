@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: GEMINI_MODEL
+        value: "gemini-3.5-flash-lite"
+      - key: TMS_BASE_URL
+        value: "https://d2fx6o52qv8n2b.cloudfront.net"
+      - key: DATABASE_URL
+        value: "sqlite+aiosqlite:///./ndr_rescue.db"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_SECRET_KEY
+        generateValue: true
