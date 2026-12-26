@@ -5,3 +5,15 @@ __pycache__/
 *.pyc
 node_modules/
 .DS_Store
+
+# Local databases, envs & builds
+.env
+.env.local
+.env.*.local
+*.db
+*.sqlite3
+.venv/
+venv/
+__pycache__/
+node_modules/
+frontend/dist/
