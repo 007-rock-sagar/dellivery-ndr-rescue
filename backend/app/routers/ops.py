@@ -58,7 +58,7 @@ async def list_shipments(
             await db.execute(
                 select(Conversation)
                 .where(Conversation.awb == s.awb)
-                .order_by(desc(Conversation.created_at))
+                .order_by(desc(Conversation.created_at), desc(Conversation.updated_at))
                 .limit(1)
             )
         ).scalar_one_or_none()
@@ -113,7 +113,7 @@ async def get_shipment_detail(awb: str, db: AsyncSession = Depends(get_db)):
         await db.execute(
             select(Conversation)
             .where(Conversation.awb == awb)
-            .order_by(desc(Conversation.created_at))
+            .order_by(desc(Conversation.created_at), desc(Conversation.updated_at))
             .limit(1)
         )
     ).scalar_one_or_none()
@@ -268,7 +268,7 @@ async def override_tms_action(
         await db.execute(
             select(Conversation)
             .where(Conversation.awb == awb)
-            .order_by(desc(Conversation.created_at))
+            .order_by(desc(Conversation.created_at), desc(Conversation.updated_at))
             .limit(1)
         )
     ).scalar_one_or_none()
@@ -311,8 +311,12 @@ async def override_tms_action(
     s.tms_status = body.action
     if conv:
         conv.status = "opted_out" if body.action == "opt_out" else "resolved"
+        if body.action == "opt_out":
+            conv.opted_out = True
         conv.final_action = body.action
+        conv.pending_action_json = None
         conv.resolved_at = datetime.now(timezone.utc)
+        conv.updated_at = datetime.now(timezone.utc)
     await log_timeline(
         db,
         awb,
@@ -321,7 +325,14 @@ async def override_tms_action(
         {"source": "ops_override", "action": body.action, "reconciled": reconciled, "response": resp},
     )
     await db.commit()
-    return {"ok": True, "action": body.action, "reconciled": reconciled, "response": resp}
+    return {
+        "ok": True,
+        "action": body.action,
+        "tms_status": s.tms_status,
+        "conversation_status": conv.status if conv else None,
+        "reconciled": reconciled,
+        "response": resp,
+    }
 
 
 @router.post("/conversations/{conversation_id}/reminder")
@@ -419,6 +430,7 @@ async def trigger_voice_fallback(
         "language": lang,
         "voice_script": voice_script,
         "outcome": outcome,
+        "tms_status": s.tms_status,
         "conversation_status": conv.status,
     }
 

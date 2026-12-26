@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app import db as db_mod
 from app.config import get_settings
 from app.main import app
+from app.routers import chat as chat_router
 from app.routers import eval as eval_router
 from app.tms_client import TmsClient
 
@@ -53,6 +54,7 @@ def mock_tms(tmp_path, monkeypatch):
 
     client = TmsClient(base_url="https://mock.tms", transport=httpx.MockTransport(handler))
     app.dependency_overrides[eval_router.get_tms_client] = lambda: client
+    app.dependency_overrides[chat_router.get_tms_client] = lambda: client
     yield writes
     app.dependency_overrides.clear()
 
@@ -137,3 +139,41 @@ def test_eval_address_rejects_5digit_pincode(mock_tms):
         r4 = tc.post(f"/api/eval/conversations/{cid}/messages", json={"text": "Yes, correct"})
         assert r4.status_code == 200
         assert mock_tms[-1][0] == "/v1/shipments/AWB_ADDR/address"
+
+
+def test_chat_status_stays_resolved_after_writeback(mock_tms):
+    with TestClient(app) as tc:
+        r1 = tc.post(
+            "/api/eval/conversations",
+            json={"awb": "AWB_STATUS_SYNC", "tms_api_key": "secret-tenant-sync"},
+        )
+        assert r1.status_code == 200
+        cid = r1.json()["conversation_id"]
+
+        r2 = tc.post(
+            f"/api/chat/{cid}/messages",
+            json={"text": "Please deliver tomorrow morning"},
+        )
+        assert r2.status_code == 200
+        assert r2.json()["status"] == "awaiting_confirmation"
+
+        r3 = tc.post(
+            f"/api/chat/{cid}/messages",
+            json={"text": "Yes, correct"},
+        )
+        assert r3.status_code == 200
+        assert r3.json()["status"] == "resolved"
+        assert r3.json()["tms_status"] == "reattempt"
+
+        # Follow-up message after resolution must NOT revert status back to 'active'
+        r4 = tc.post(
+            f"/api/chat/{cid}/messages",
+            json={"text": "Thanks!"},
+        )
+        assert r4.status_code == 200
+        assert r4.json()["status"] == "resolved"
+        assert r4.json()["tms_status"] == "reattempt"
+
+        detail = tc.get("/api/ops/shipments/AWB_STATUS_SYNC/detail").json()
+        assert detail["conversation"]["status"] == "resolved"
+        assert detail["shipment"]["tms_status"] == "reattempt"

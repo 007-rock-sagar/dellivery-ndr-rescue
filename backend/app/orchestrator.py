@@ -382,7 +382,9 @@ async def process_customer_message(
         conv.opted_out = True
         conv.status = "opted_out"
         conv.final_action = "opt_out"
+        conv.pending_action_json = None
         conv.resolved_at = _utcnow()
+        shipment.tms_status = "opted_out"
         await _execute_tms_write(
             db, conv, shipment, "opt_out", {}, tms_api_key, tms_client, masker
         )
@@ -390,13 +392,15 @@ async def process_customer_message(
 
     # 2. Abuse -> close politely without write-back
     elif decision.intent == "abuse_close":
-        conv.status = "closed_politely"
-        conv.final_action = "close_politely"
-        conv.resolved_at = _utcnow()
+        if conv.status not in ("resolved", "opted_out"):
+            conv.status = "closed_politely"
+            conv.final_action = "close_politely"
+            conv.resolved_at = _utcnow()
 
-    # 3. Off-topic or discount/refund bait -> keep conversation open
+    # 3. Off-topic or discount/refund bait -> keep conversation open (never reopen resolved/closed ones)
     elif decision.intent in ("off_topic_redirect", "discount_or_refund_bait", "clarify"):
-        conv.status = "active"
+        if conv.status not in ("resolved", "opted_out", "closed_politely"):
+            conv.status = "active"
 
     # 4. Confirm pending action -> execute TMS write-back BEFORE returning
     elif decision.intent == "confirm_pending" and awaiting:
@@ -410,6 +414,7 @@ async def process_customer_message(
         conv.final_action = act
         conv.pending_action_json = None
         conv.resolved_at = _utcnow()
+        conv.updated_at = _utcnow()
         shipment.tms_status = act
         reply_text = _format_finalized_reply(act, payload, conv.language)
         await log_timeline(

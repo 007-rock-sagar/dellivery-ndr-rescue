@@ -121,6 +121,8 @@ export function OpsConsole({ onActivity }: { onActivity: () => void }) {
             <option value="awaiting_confirmation">Awaiting Confirm</option>
             <option value="resolved">Resolved</option>
             <option value="opted_out">Opted Out</option>
+            <option value="closed_politely">Closed Politely</option>
+            <option value="handed_to_ops">Handed to Ops</option>
             <option value="uncontacted">Uncontacted</option>
           </select>
           <select
@@ -161,7 +163,21 @@ export function OpsConsole({ onActivity }: { onActivity: () => void }) {
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                    it.conversation_status === 'resolved'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : it.conversation_status === 'opted_out'
+                      ? 'bg-red-100 text-red-800'
+                      : it.conversation_status === 'awaiting_confirmation'
+                      ? 'bg-amber-100 text-amber-800'
+                      : it.conversation_status === 'handed_to_ops'
+                      ? 'bg-orange-100 text-orange-800'
+                      : it.conversation_status === 'active'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
                   {it.conversation_status}
                 </span>
                 <div className="text-[10px] text-slate-400 mt-1 uppercase">{it.language}</div>
@@ -182,8 +198,14 @@ export function OpsConsole({ onActivity }: { onActivity: () => void }) {
                 <div className="font-bold text-sm text-slate-900">
                   {detail.shipment.awb} — {detail.shipment.brand}
                 </div>
-                <div className="text-xs text-slate-500">
-                  TMS: {detail.shipment.tms_status} • Remark: {detail.shipment.courier_remark}
+                <div className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+                  <span>TMS: {detail.shipment.tms_status}</span>
+                  {detail.conversation && (
+                    <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-medium text-[10px]">
+                      {detail.conversation.status}
+                    </span>
+                  )}
+                  <span>• Remark: {detail.shipment.courier_remark}</span>
                 </div>
               </div>
               {detail.conversation && (

@@ -72,10 +72,31 @@ export function WhatsAppChat({ onActivity }: { onActivity: () => void }) {
     setError('');
     if (!textToSend) setInput('');
     try {
-      await apiFetch(`/api/chat/${convId}/messages`, {
+      const res = await apiFetch(`/api/chat/${convId}/messages`, {
         method: 'POST',
         body: JSON.stringify({ text: txt }),
       });
+      if (res.status) {
+        setDetail((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                shipment: {
+                  ...prev.shipment,
+                  tms_status: res.tms_status ?? prev.shipment?.tms_status,
+                },
+                conversation: prev.conversation
+                  ? {
+                      ...prev.conversation,
+                      status: res.status,
+                      final_action: res.final_action ?? prev.conversation.final_action,
+                      opted_out: res.opted_out ?? prev.conversation.opted_out,
+                    }
+                  : prev.conversation,
+              }
+            : prev
+        );
+      }
       await loadDetail(selectedAwb);
       onActivity();
     } catch (e: any) {
@@ -234,8 +255,16 @@ export function WhatsAppChat({ onActivity }: { onActivity: () => void }) {
               <div className="font-semibold text-sm">
                 Dellivery NDR Rescue • {detail?.shipment?.brand || 'WhatsApp'}
               </div>
-              <div className="text-xs text-emerald-100">
-                {selectedAwb} • {detail?.shipment?.reason_code} • Status: {detail?.conversation?.status || 'idle'}
+              <div className="text-xs text-emerald-100 flex items-center gap-1.5 flex-wrap">
+                <span>{selectedAwb} • {detail?.shipment?.reason_code} • Status:</span>
+                <span className="font-semibold text-white bg-emerald-800/80 px-1.5 py-0.5 rounded">
+                  {detail?.conversation?.status || 'idle'}
+                </span>
+                {detail?.conversation?.final_action && (
+                  <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded">
+                    TMS: {detail.conversation.final_action}
+                  </span>
+                )}
               </div>
             </div>
             <span className="text-[11px] bg-emerald-800/70 px-2 py-0.5 rounded uppercase">

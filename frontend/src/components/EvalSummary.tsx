@@ -83,7 +83,7 @@ export function EvalSummary() {
               </p>
             </div>
             <span className="text-xs font-semibold bg-white text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200">
-              Gemini Calls: {data.llm_benchmark.gemini_calls} | SDK Errors: {data.llm_benchmark.sdk_errors_count}
+              Gemini Calls: {data.llm_benchmark.gemini_calls} | 429 Fallbacks: {data.llm_benchmark.sdk_errors_count}
             </span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
