@@ -1,6 +1,8 @@
 # Dellivery NDR Rescue
-
-Multilingual AI NDR rescue agent and Gurugram Ops Console for **Dellivery** (Forward Deployed Engineer Challenge — India AI Open Round 2).
+- **Live Demo:** [dellivery-ndr-rescue-zqgg.onrender.com](https://dellivery-ndr-rescue-zqgg.onrender.com) · 
+- **Health Check:** [`/health`](https://dellivery-ndr-rescue-zqgg.onrender.com/health) · 
+- **Docs:** [ARCHITECTURE.md](./ARCHITECTURE.md) | [Discovery Notes](./docs/discovery.md) · **TMS Sandbox:** [d2fx6o52qv8n2b.cloudfront.net](https://d2fx6o52qv8n2b.cloudfront.net/).
+- *Multilingual AI NDR rescue agent and Gurugram Ops Console for **Dellivery** .
 
 ## Live Access (Zero Login Wall)
 - Single-origin FastAPI + React/Vite/Tailwind app: serves both the Web UI (`/`) and all API / `/api/eval/*` endpoints from one URL.
